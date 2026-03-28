@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ゴルフ記録アプリ</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans JP',sans-serif;background:#f4f6f8;color:#1a1a1a;min-height:100vh;}
+.app{max-width:480px;margin:0 auto;padding:1rem;padding-bottom:80px;}
+h1{font-size:20px;font-weight:700;color:#1a1a1a;}
+
+/* NAV */
+.nav{display:flex;gap:4px;background:#fff;border-radius:14px;padding:4px;box-shadow:0 1px 4px rgba(0,0,0,0.08);margin-bottom:1.25rem;}
+.nav-btn{flex:1;padding:8px;border:none;background:transparent;border-radius:11px;font-size:13px;font-family:inherit;cursor:pointer;color:#888;font-weight:500;}
+.nav-btn.active{background:#1a5fb4;color:#fff;}
+
+/* INPUT */
+.course-row{display:flex;gap:8px;margin-bottom:1rem;}
+.course-row input[type=text]{flex:1;padding:9px 12px;border:1.5px solid #e0e4ea;border-radius:10px;font-size:14px;font-family:inherit;background:#fff;outline:none;}
+.course-row input[type=text]:focus{border-color:#1a5fb4;}
+.course-row input[type=date]{padding:9px 10px;border:1.5px solid #e0e4ea;border-radius:10px;font-size:13px;font-family:inherit;background:#fff;outline:none;width:148px;}
+.course-row input[type=date]:focus{border-color:#1a5fb4;}
+
+.hole-tabs{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:1rem;}
+.hole-tab{width:34px;height:30px;border:1.5px solid #dde2ea;border-radius:8px;background:#fff;color:#888;font-size:12px;font-family:inherit;cursor:pointer;font-weight:500;}
+.hole-tab.active{background:#1a5fb4;border-color:#1a5fb4;color:#fff;}
+.hole-tab.done{background:#e8f5e9;color:#2e7d32;border-color:#81c784;}
+
+.hole-card{background:#fff;border-radius:16px;padding:1.1rem 1.25rem;margin-bottom:1rem;box-shadow:0 1px 6px rgba(0,0,0,0.07);}
+.hole-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.par-badge{font-size:12px;padding:3px 10px;border-radius:8px;background:#e8f0fe;color:#1a5fb4;font-weight:500;}
+.strokes-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.strokes-ctrl{display:flex;align-items:center;gap:8px;}
+.strokes-ctrl button{width:30px;height:30px;border:1.5px solid #dde2ea;border-radius:8px;background:#fff;font-size:18px;cursor:pointer;font-family:inherit;color:#1a1a1a;display:flex;align-items:center;justify-content:center;}
+.strokes-val{font-size:20px;font-weight:700;min-width:28px;text-align:center;}
+.sync-btn{margin-left:auto;font-size:11px;padding:4px 9px;border:1.5px solid #dde2ea;border-radius:7px;background:#fff;color:#888;cursor:pointer;font-family:inherit;}
+
+.shots-label{font-size:12px;color:#888;margin-bottom:6px;}
+.shot-row{background:#f8f9fb;border-radius:10px;padding:8px;margin-bottom:6px;}
+.shot-top{display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+.shot-num{font-size:11px;color:#bbb;width:14px;}
+.club-sel{flex:1;font-size:13px;padding:4px 7px;height:30px;border:1.5px solid #e0e4ea;border-radius:8px;background:#fff;font-family:inherit;outline:none;}
+.res-btns{display:flex;gap:3px;}
+.res-btn{width:30px;height:30px;border:1.5px solid #dde2ea;border-radius:8px;background:#fff;font-size:13px;cursor:pointer;font-family:inherit;color:#1a1a1a;}
+.res-btn.good{background:#e8f5e9;color:#2e7d32;border-color:#81c784;}
+.res-btn.ok{background:#fff8e1;color:#e65100;border-color:#ffca28;}
+.res-btn.bad{background:#ffebee;color:#c62828;border-color:#ef9a9a;}
+.comment-inp{width:100%;font-size:12px;padding:5px 8px;border:1.5px solid #e0e4ea;border-radius:8px;background:#fff;font-family:inherit;resize:none;height:34px;outline:none;}
+.comment-inp:focus{border-color:#1a5fb4;}
+.add-shot-btn{font-size:12px;padding:4px 12px;border:1.5px solid #dde2ea;border-radius:8px;background:#fff;color:#888;cursor:pointer;font-family:inherit;margin-top:4px;}
+
+.nav-btns-row{display:flex;justify-content:space-between;margin-top:14px;}
+.prev-btn{font-size:13px;padding:7px 16px;border:1.5px solid #dde2ea;border-radius:10px;background:#fff;color:#1a1a1a;cursor:pointer;font-family:inherit;}
+.next-btn{font-size:13px;padding:7px 16px;border:none;border-radius:10px;background:#1a5fb4;color:#fff;cursor:pointer;font-family:inherit;font-weight:500;}
+
+.totals-bar{display:flex;justify-content:space-around;background:#fff;border-radius:14px;padding:0.9rem 1rem;margin-bottom:1rem;box-shadow:0 1px 4px rgba(0,0,0,0.06);}
+.tot-item{text-align:center;}
+.tot-val{font-size:24px;font-weight:700;}
+.tot-label{font-size:11px;color:#888;margin-top:2px;}
+.save-btn{width:100%;padding:12px;background:#1a5fb4;color:#fff;border:none;border-radius:14px;font-size:15px;font-family:inherit;font-weight:700;cursor:pointer;}
+.save-btn:active{opacity:0.88;}
+
+/* HISTORY */
+.screen{display:none;}
+.screen.visible{display:block;}
+.round-card{background:#fff;border-radius:14px;padding:1rem 1.25rem;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.06);}
+.round-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;}
+.round-course{font-size:15px;font-weight:700;}
+.round-date{font-size:12px;color:#888;}
+.round-meta{display:flex;gap:14px;}
+.meta-item{font-size:13px;color:#888;}
+.meta-val{font-weight:600;color:#1a1a1a;}
+.score-chip{padding:4px 12px;border-radius:8px;font-size:14px;font-weight:700;}
+.chip-under{background:#e8f0fe;color:#1a5fb4;}
+.chip-even{background:#f1f3f4;color:#555;}
+.chip-over{background:#ffebee;color:#c62828;}
+.empty-state{text-align:center;padding:3rem 1rem;color:#aaa;font-size:14px;line-height:1.8;}
+.history-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;}
+
+/* STATS */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.5rem;}
+.stat-card{background:#fff;border-radius:12px;padding:0.9rem;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,0.06);}
+.stat-val{font-size:24px;font-weight:700;}
+.stat-label{font-size:11px;color:#888;margin-top:3px;}
+.section-title{font-size:14px;font-weight:700;margin-bottom:10px;color:#1a1a1a;}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.bar-label{font-size:12px;color:#555;width:60px;text-align:right;}
+.bar-wrap{flex:1;height:18px;background:#f1f3f4;border-radius:6px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:6px;}
+.bar-count{font-size:12px;color:#888;width:28px;}
+.trend-box{background:#fff;border-radius:14px;padding:1rem;box-shadow:0 1px 4px rgba(0,0,0,0.06);margin-bottom:1.5rem;}
+.trend-wrap{position:relative;height:130px;}
+.club-table{width:100%;font-size:13px;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.06);}
+.club-table th{font-size:11px;color:#888;font-weight:500;text-align:left;padding:8px 12px;border-bottom:1px solid #f0f0f0;background:#fafafa;}
+.club-table td{padding:8px 12px;border-bottom:1px solid #f0f0f0;}
+.club-table tr:last-child td{border-bottom:none;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="nav">
+    <button class="nav-btn active" onclick="showScreen('input',this)">入力</button>
+    <button class="nav-btn" onclick="showScreen('history',this)">履歴</button>
+    <button class="nav-btn" onclick="showScreen('stats',this)">統計</button>
+  </div>
+
+  <!-- INPUT -->
+  <div class="screen visible" id="screen-input">
+    <div class="course-row">
+      <input type="text" id="course-name" placeholder="コース名" />
+      <input type="date" id="round-date" />
+    </div>
+    <div class="hole-tabs" id="hole-tabs"></div>
+    <div id="hole-card"></div>
+    <div class="totals-bar">
+      <div class="tot-item"><div class="tot-val" id="total-score">0</div><div class="tot-label">合計</div></div>
+      <div class="tot-item"><div class="tot-val" style="color:#888" id="total-par">72</div><div class="tot-label">パー</div></div>
+      <div class="tot-item"><div class="tot-val" id="total-diff">+0</div><div class="tot-label">±パー</div></div>
+    </div>
+    <button class="save-btn" onclick="saveRound()">ラウンドを保存</button>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="screen" id="screen-history">
+    <div class="history-header">
+      <h1>履歴</h1>
+      <span id="rounds-count" style="font-size:13px;color:#888;"></span>
+    </div>
+    <div id="history-list"></div>
+  </div>
+
+  <!-- STATS -->
+  <div class="screen" id="screen-stats">
+    <h1 style="margin-bottom:1rem;">統計</h1>
+    <div id="stats-content"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const CLUBS=['ドライバー','3W','5W','4I','5I','6I','7I','8I','9I','PW','AW','SW','パター'];
+const PARS=[4,4,3,5,4,3,4,5,4,4,3,5,4,4,3,5,4,4];
+let currentHole=0;
+let holes=PARS.map(p=>({par:p,strokes:p,shots:[{club:'ドライバー',result:null,comment:''}]}));
+let rounds=[];
+let trendChart=null;
+
+function init(){
+  const d=new Date();
+  document.getElementById('round-date').value=d.toISOString().slice(0,10);
+  const saved=localStorage.getItem('golf_rounds');
+  if(saved) rounds=JSON.parse(saved);
+  renderTabs(); renderHole();
+}
+
+function showScreen(s,btn){
+  document.querySelectorAll('.screen').forEach(el=>el.classList.remove('visible'));
+  document.querySelectorAll('.nav-btn').forEach(el=>el.classList.remove('active'));
+  document.getElementById('screen-'+s).classList.add('visible');
+  btn.classList.add('active');
+  if(s==='history') renderHistory();
+  if(s==='stats') renderStats();
+}
+
+function renderTabs(){
+  document.getElementById('hole-tabs').innerHTML=holes.map((h,i)=>
+    `<button class="hole-tab${i===currentHole?' active':''}" onclick="goHole(${i})">${i+1}</button>`
+  ).join('');
+}
+
+function goHole(i){currentHole=i;renderTabs();renderHole();}
+
+function renderHole(){
+  const h=holes[currentHole];
+  const diff=h.strokes-h.par;
+  const diffStr=diff===0?'E':(diff>0?'+'+diff:''+diff);
+  const diffColor=diff<0?'#1a5fb4':diff===0?'#888':'#c62828';
+  const shots=h.shots.map((s,si)=>`
+    <div class="shot-row">
+      <div class="shot-top">
+        <span class="shot-num">${si+1}</span>
+        <select class="club-sel" onchange="setClub(${si},this.value)">
+          ${CLUBS.map(c=>`<option${c===s.club?' selected':''}>${c}</option>`).join('')}
+        </select>
+        <div class="res-btns">
+          <button class="res-btn${s.result==='good'?' good':''}" onclick="setResult(${si},'good')">○</button>
+          <button class="res-btn${s.result==='ok'?' ok':''}" onclick="setResult(${si},'ok')">△</button>
+          <button class="res-btn${s.result==='bad'?' bad':''}" onclick="setResult(${si},'bad')">✕</button>
+        </div>
+      </div>
+      <textarea class="comment-inp" placeholder="コメント（任意）" onchange="setComment(${si},this.value)">${s.comment}</textarea>
+    </div>`).join('');
+
+  document.getElementById('hole-card').innerHTML=`
+    <div class="hole-card">
+      <div class="hole-header">
+        <div>
+          <div style="font-size:12px;color:#888">ホール</div>
+          <div style="font-size:16px;font-weight:700">${currentHole+1} <span style="font-size:13px;color:#888;font-weight:400">/ 18</span></div>
+        </div>
+        <span class="par-badge">Par ${h.par}</span>
+      </div>
+      <div class="strokes-row">
+        <span style="font-size:12px;color:#888;width:48px">スコア</span>
+        <div class="strokes-ctrl">
+          <button onclick="addStroke(-1)">-</button>
+          <span class="strokes-val">${h.strokes}</span>
+          <button onclick="addStroke(1)">+</button>
+        </div>
+        <span style="font-size:14px;font-weight:700;color:${diffColor};margin-left:8px">${diffStr}</span>
+        <button class="sync-btn" onclick="syncShots()">打数に合わせる</button>
+      </div>
+      <div class="shots-label">一打ごとの記録</div>
+      ${shots}
+      <button class="add-shot-btn" onclick="addShot()">+ 打を追加</button>
+      <div class="nav-btns-row">
+        ${currentHole>0?`<button class="prev-btn" onclick="goHole(${currentHole-1})">← 前</button>`:'<span></span>'}
+        ${currentHole<17?`<button class="next-btn" onclick="goHole(${currentHole+1})">次 →</button>`:'<span></span>'}
+      </div>
+    </div>`;
+  updateTotals();
+}
+
+function addStroke(d){holes[currentHole].strokes=Math.max(1,holes[currentHole].strokes+d);renderHole();}
+function syncShots(){const h=holes[currentHole];while(h.shots.length<h.strokes)h.shots.push({club:'7I',result:null,comment:''});while(h.shots.length>h.strokes)h.shots.pop();renderHole();}
+function addShot(){holes[currentHole].shots.push({club:'7I',result:null,comment:''});renderHole();}
+function setClub(si,v){holes[currentHole].shots[si].club=v;}
+function setComment(si,v){holes[currentHole].shots[si].comment=v;}
+function setResult(si,v){const s=holes[currentHole].shots[si];s.result=s.result===v?null:v;renderHole();}
+
+function updateTotals(){
+  const total=holes.reduce((s,h)=>s+h.strokes,0);
+  const par=holes.reduce((s,h)=>s+h.par,0);
+  const diff=total-par;
+  document.getElementById('total-score').textContent=total;
+  document.getElementById('total-par').textContent=par;
+  const el=document.getElementById('total-diff');
+  el.textContent=diff===0?'E':(diff>0?'+'+diff:''+diff);
+  el.style.color=diff<0?'#1a5fb4':diff>0?'#c62828':'#888';
+}
+
+function saveRound(){
+  const course=document.getElementById('course-name').value||'コース未入力';
+  const date=document.getElementById('round-date').value;
+  const total=holes.reduce((s,h)=>s+h.strokes,0);
+  const par=holes.reduce((s,h)=>s+h.par,0);
+  rounds.unshift({id:Date.now(),course,date,total,par,holes:JSON.parse(JSON.stringify(holes))});
+  localStorage.setItem('golf_rounds',JSON.stringify(rounds));
+  holes=PARS.map(p=>({par:p,strokes:p,shots:[{club:'ドライバー',result:null,comment:''}]}));
+  currentHole=0;
+  document.getElementById('course-name').value='';
+  renderTabs(); renderHole();
+  alert('保存しました！');
+}
+
+function renderHistory(){
+  const el=document.getElementById('history-list');
+  document.getElementById('rounds-count').textContent=rounds.length+'件';
+  if(rounds.length===0){el.innerHTML='<div class="empty-state">まだラウンドがありません。<br>入力タブから記録してください。</div>';return;}
+  el.innerHTML=rounds.map(r=>{
+    const diff=r.total-r.par;
+    const chipClass=diff<0?'chip-under':diff===0?'chip-even':'chip-over';
+    const chipText=diff===0?'E':(diff>0?'+'+diff:''+diff);
+    return`<div class="round-card">
+      <div class="round-top">
+        <div><div class="round-course">${r.course}</div><div class="round-date">${r.date}</div></div>
+        <span class="score-chip ${chipClass}">${chipText}</span>
+      </div>
+      <div class="round-meta">
+        <span class="meta-item">合計 <span class="meta-val">${r.total}</span></span>
+        <span class="meta-item">パー <span class="meta-val">${r.par}</span></span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderStats(){
+  const el=document.getElementById('stats-content');
+  if(rounds.length===0){el.innerHTML='<div class="empty-state">まだデータがありません。</div>';return;}
+  const totals=rounds.map(r=>r.total);
+  const diffs=rounds.map(r=>r.total-r.par);
+  const best=Math.min(...totals);
+  const avg=Math.round(totals.reduce((a,b)=>a+b,0)/totals.length);
+  const avgDiff=(diffs.reduce((a,b)=>a+b,0)/diffs.length).toFixed(1);
+  let good=0,ok=0,bad=0,clubCount={};
+  rounds.forEach(r=>r.holes.forEach(h=>h.shots.forEach(s=>{
+    if(s.result==='good')good++;else if(s.result==='ok')ok++;else if(s.result==='bad')bad++;
+    if(s.club)clubCount[s.club]=(clubCount[s.club]||0)+1;
+  })));
+  const totalShots=good+ok+bad||1;
+  const topClubs=Object.entries(clubCount).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const avgDiffNum=parseFloat(avgDiff);
+
+  el.innerHTML=`
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-val">${rounds.length}</div><div class="stat-label">ラウンド数</div></div>
+      <div class="stat-card"><div class="stat-val">${best}</div><div class="stat-label">ベストスコア</div></div>
+      <div class="stat-card"><div class="stat-val">${avg}</div><div class="stat-label">平均スコア</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:${avgDiffNum<0?'#1a5fb4':avgDiffNum>0?'#c62828':'#888'}">${avgDiffNum>0?'+'+avgDiff:avgDiff}</div><div class="stat-label">平均±パー</div></div>
+    </div>
+    <div class="section-title">ショット評価</div>
+    <div style="margin-bottom:1.5rem">
+      <div class="bar-row"><span class="bar-label">○ 良い</span><div class="bar-wrap"><div class="bar-fill" style="width:${Math.round(good/totalShots*100)}%;background:#4caf50"></div></div><span class="bar-count">${good}</span></div>
+      <div class="bar-row"><span class="bar-label">△ 普通</span><div class="bar-wrap"><div class="bar-fill" style="width:${Math.round(ok/totalShots*100)}%;background:#ff9800"></div></div><span class="bar-count">${ok}</span></div>
+      <div class="bar-row"><span class="bar-label">✕ 悪い</span><div class="bar-wrap"><div class="bar-fill" style="width:${Math.round(bad/totalShots*100)}%;background:#f44336"></div></div><span class="bar-count">${bad}</span></div>
+    </div>
+    <div class="section-title">スコア推移</div>
+    <div class="trend-box"><div class="trend-wrap"><canvas id="trend-chart"></canvas></div></div>
+    <div class="section-title">よく使うクラブ TOP5</div>
+    <table class="club-table">
+      <tr><th>クラブ</th><th>使用回数</th></tr>
+      ${topClubs.map(([club,cnt])=>`<tr><td>${club}</td><td>${cnt}回</td></tr>`).join('')}
+    </table>`;
+
+  if(trendChart){trendChart.destroy();trendChart=null;}
+  const ctx=document.getElementById('trend-chart').getContext('2d');
+  const labels=[...rounds].reverse().map(r=>r.date.slice(5));
+  const data=[...rounds].reverse().map(r=>r.total);
+  trendChart=new Chart(ctx,{
+    type:'line',
+    data:{labels,datasets:[{data,borderColor:'#1a5fb4',backgroundColor:'rgba(26,95,180,0.08)',tension:0.3,pointRadius:4,pointBackgroundColor:'#1a5fb4',fill:true}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}},x:{ticks:{font:{size:11}},grid:{display:false}}}}
+  });
+}
+
+init();
+</script>
+</body>
+</html>
